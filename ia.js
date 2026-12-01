@@ -43,7 +43,7 @@ export function initIA({AGES, PH, getTags, getMats, esc, toast, onLoad}) {
       '"board":{"v":1,"bg":"free","els":[{"id":"a1","t":"p1","x":250,"y":300,"r":0},{"id":"a2","t":"p2","x":550,"y":300,"r":0},{"id":"b1","t":"ball","x":300,"y":300,"r":0},{"id":"c1","t":"cone","x":100,"y":100,"r":0},{"id":"n1","t":"num","x":400,"y":250,"r":0,"n":1}],',
       '"arrows":[{"id":"f1","k":"pass","p":[[260,300],[540,300]]},{"id":"f2","k":"run","p":[[550,300],[650,450]]}]}}',
       '', 'Reglas del campo "board" (pizarra táctica):',
-      '- "bg": "full" (campo completo, 1000x650), "half" (medio campo, 650x520, portería arriba centrada en x=325, y≈20) o "free" (rectángulo 800x600, ideal para rondos y espacios reducidos).',
+      '- "bg": "full" (campo completo, 1000x650), "half" (medio campo, 650x520, portería arriba en x=325, y≈20), "halfb" (medio campo, 650x520, portería abajo en x=325, y≈500) o "free" (rectángulo 800x600, ideal para rondos y espacios reducidos).',
       '- Las coordenadas x,y están en las unidades del propio "bg" (x entre 30 y ancho-30; y entre 30 y alto-30). En "full" las porterías están en x≈20 y x≈980, y≈325 (usa r=90).',
       '- "els": "t" puede ser "p1" (jugador rojo), "p2" (azul), "p3" (amarillo), "gk" (portero), "ball", "cone", "pole" (pica), "goal" (portería 80x26), "mini" (miniportería 44x16) o "num" (número de paso, con "n":1,2,3…). "r" = rotación en grados (0, 45, 90…).',
       '- "arrows": "k" = "pass" (pase, línea continua), "run" (desmarque/carrera sin balón, discontinua) o "drib" (conducción, ondulada). "p" = lista de 2 a 4 puntos [x,y]; el último es la punta de la flecha.',

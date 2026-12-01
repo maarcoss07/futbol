@@ -1,5 +1,5 @@
 // pizarra.js · Pizarra táctica en SVG puro (sin dependencias). ES Module.
-export const VB={full:[1000,650],half:[650,520],free:[800,600]};
+export const VB={full:[1000,650],half:[650,520],halfb:[650,520],free:[800,600]};
 export const EMPTY=()=>({v:1,bg:'full',els:[],arrows:[]});
 export const validBoard=D=>!!(D&&VB[D.bg]&&Array.isArray(D.els)&&Array.isArray(D.arrows));
 const C={p1:'#ef4444',p2:'#3b82f6',p3:'#facc15',gk:'#f97316'},R={goal:50,mini:34,pole:28,num:22},ROT=['goal','mini','pole'];
@@ -42,7 +42,7 @@ function bgSvg(b){const[w,h]=VB[b];let s=`<rect width="${w}" height="${h}" fill=
   for(let i=0;i<(b=='full'?10:8);i+=2)s+=b=='full'?`<rect x="${i*100}" width="100" height="${h}" fill="#ffffff12"/>`:`<rect y="${i*65}" width="${w}" height="65" fill="#ffffff12"/>`;
   if(b=='full')l='<rect x="20" y="20" width="960" height="610"/><path d="M500 20V630"/><circle cx="500" cy="325" r="87"/><circle cx="500" cy="325" r="4" fill="#fff"/><rect x="20" y="133.5" width="157" height="383"/><rect x="20" y="238" width="52" height="174"/><circle cx="125" cy="325" r="4" fill="#fff"/><path d="M177 255.25A87 87 0 0 1 177 394.75"/><rect x="823" y="133.5" width="157" height="383"/><rect x="948" y="238" width="52" height="174"/><circle cx="875" cy="325" r="4" fill="#fff"/><path d="M823 255.25A87 87 0 0 0 823 394.75"/>';
   else l='<rect x="20" y="20" width="610" height="480"/><rect x="133.5" y="20" width="383" height="157"/><rect x="238" y="20" width="174" height="52"/><circle cx="325" cy="125" r="4" fill="#fff"/><path d="M255.25 177A87 87 0 0 0 394.75 177"/><path d="M238 500A87 87 0 0 1 412 500"/><circle cx="325" cy="500" r="4" fill="#fff"/>'}
- return s+`<g fill="none" stroke="#fff" stroke-width="3" opacity=".85">${l}</g>`}
+ return s+`<g fill="none" stroke="#fff" stroke-width="3" opacity=".85"${b=='halfb'?' transform="translate(0 520) scale(1 -1)"':''}>${l}</g>`}
 function inner(D,sl){const lo=['goal','mini','pole','cone'];let s=bgSvg(D.bg);
  D.els.filter(o=>lo.includes(o.t)).forEach(o=>s+=elSvg(o,o.id==sl));
  D.arrows.forEach(a=>s+=arSvg(a,a.id==sl));
@@ -56,7 +56,7 @@ function css(){if(cssDone)return;cssDone=1;const s=document.createElement('style
 .pz button{font:inherit;color:inherit;background:var(--pzp);border:1px solid var(--pzl);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
 .pz button:disabled{opacity:.3}.pz [hidden]{display:none!important}
 .pz-h{display:flex;gap:6px;align-items:center;padding:6px;background:var(--pzp);border-bottom:1px solid var(--pzl)}
-.pz-seg{display:flex;border:1px solid var(--pzl);border-radius:8px;overflow:hidden;margin-right:auto}.pz-seg button{border:0;border-radius:0}.pz-seg .on{background:var(--pza);color:#fff}
+.pz-seg{display:flex;border:1px solid var(--pzl);border-radius:8px;overflow:hidden;margin-right:auto}.pz-seg button{border:0;border-radius:0;padding:6px 8px}.pz-seg .on{background:var(--pza);color:#fff}
 .pz .pz-big{width:56px;min-height:48px;font-size:26px;line-height:1;padding:0}
 .pz-b{position:relative;flex:1;min-height:0}
 .pz-sv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -79,7 +79,7 @@ function rdp(p,e){if(p.length<3)return p;const a=p[0],b=p[p.length-1],L=Math.hyp
 
 export function createBoard(root,{data,onChange}={}){
  css();root.classList.add('pz');
- root.innerHTML=`<div class="pz-h"><div class="pz-seg"><button data-bg="full">Campo</button><button data-bg="half">Medio</button><button data-bg="free">Libre</button></div>
+ root.innerHTML=`<div class="pz-h"><div class="pz-seg"><button data-bg="full">Campo</button><button data-bg="half">Medio ↑</button><button data-bg="halfb">Medio ↓</button><button data-bg="free">Libre</button></div>
  <button class="pz-big" data-a="un" title="Deshacer">↩</button><button class="pz-big" data-a="re" title="Rehacer">↪</button><button data-a="clr" title="Limpiar pizarra">🧹</button></div>
  <div class="pz-b"><svg class="pz-sv"></svg>
   <div class="pz-ctx"><button data-a="rot">⟳ Rotar</button><button data-a="dup">⧉ Duplicar</button><button data-a="del">🗑 Borrar</button><span class="pz-n"><button data-a="nm">−</button><b class="pz-nv"></b><button data-a="np">+</button></span></div>
