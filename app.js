@@ -11,7 +11,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const PH = {warm: 'Calentamiento', main: 'Parte Principal', final: 'Finalización'};
 const DT = ['Presión', 'Finalización / chute', 'Pase y control', 'Conducción', 'Rondos / posesión', 'Defensa', 'Amplitud', '1 contra 1', 'Coordinación'];
 const DM = ['Conos', 'Petos', 'Balones', 'Minis porterías', 'Picas', 'Aros'];
-const AGES = ['S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'Infantil', 'Cadete', 'Juvenil'];
+const AGES = ['Baby', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'Infantil', 'Cadete', 'Juvenil'];
 const ERR = {'auth/invalid-credential': 'Email o contraseña incorrectos', 'auth/invalid-email': 'Email no válido', 'auth/email-already-in-use': 'Ese email ya tiene cuenta',
   'auth/weak-password': 'Contraseña demasiado corta (mínimo 6)', 'auth/popup-blocked': 'Ventana de Google bloqueada: usa email y contraseña',
   'auth/popup-closed-by-user': '', 'auth/operation-not-allowed': 'Activa ese método en Firebase → Authentication'};
@@ -97,7 +97,7 @@ function renderList() {
   $('#fs').innerHTML = sopt.map(([v, l]) => `<option value="${v}"${sk == v ? ' selected' : ''}>${l}</option>`).join('');
   // AND entre categorías, OR dentro de cada una
   const q = F.q.toLowerCase(), any = (sel, arr) => !sel.length || arr.some(x => sel.includes(x));
-  const r = src.filter(e => (!F.ph.length || F.ph.includes(e.phase)) && (!F.age.length || F.age.includes(e.age)) &&
+  const r = src.filter(e => (!F.ph.length || F.ph.includes(e.phase)) && (!F.age.length || !e.age || F.age.includes(e.age)) &&
     any(F.tag, e.tags || []) && any(F.mat, e.material || []) &&
     (!q || [e.title, e.desc, ...(e.tags || []), ...(e.material || [])].join(' ').toLowerCase().includes(q)));
   r.sort(sorts[sk]);
@@ -128,7 +128,7 @@ function edit(ex, prev) {
   <div class="grid grid-cols-2 gap-2"><div><span class="lbl">Duración (min)</span><input id="f-m" type="number" inputmode="numeric" class="inp" value="${d.min ?? ''}">
   <div class="flex gap-1 mt-1">${[5, 10, 15, 20].map(n => `<button class="chip" style="padding:4px 10px;min-height:30px" data-act="min" data-n="${n}">${n}</button>`).join('')}</div></div>
   <div><span class="lbl">Jugadores</span><input id="f-p" class="inp" inputmode="numeric" placeholder="ej. 8" value="${esc(d.players)}"></div></div>
-  <div class="grid grid-cols-2 gap-2"><div><span class="lbl">Edad / categoría</span><select id="f-a" class="inp"><option value="">—</option>${AGES.map(a => `<option${d.age == a ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
+  <div class="grid grid-cols-2 gap-2"><div><span class="lbl">Edad / categoría</span><select id="f-a" class="inp"><option value="">Todas (global)</option>${AGES.map(a => `<option${d.age == a ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
   <label class="flex items-center gap-2 text-sm pt-5"><input type="checkbox" id="f-pub" class="w-5 h-5"${d.public ? ' checked' : ''}> Compartir con el club (público)</label></div>
   <div id="board" class="card overflow-hidden" style="height:72vh;min-height:420px"></div>
   <div><span class="lbl">Descripción (objetivo, explicación, variantes, puntos clave)</span><textarea id="f-d" rows="6" class="inp">${esc(d.desc)}</textarea></div>
