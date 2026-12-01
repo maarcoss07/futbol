@@ -2,7 +2,7 @@
 import {VB} from './pizarra.js';
 
 export function initIA({AGES, PH, getTags, getMats, esc, toast, onLoad}) {
-  const TP = ['p1', 'p2', 'p3', 'gk', 'ball', 'cone', 'pole', 'goal', 'mini', 'num'], KD = ['pass', 'run', 'drib'];
+  const TP = ['p1', 'p2', 'p3', 'gk', 'ball', 'cone', 'pole', 'goal', 'mini', 'num', 'ladder', 'hurdle', 'text'], KD = ['pass', 'run', 'drib'];
   const $ = s => document.querySelector(s), uid = () => Math.random().toString(36).slice(2, 8);
   let sel = [];
   const st = document.createElement('style');
@@ -45,7 +45,7 @@ export function initIA({AGES, PH, getTags, getMats, esc, toast, onLoad}) {
       '', 'Reglas del campo "board" (pizarra táctica):',
       '- "bg": "full" (campo completo, 1000x650), "half" (medio campo, 650x520, portería arriba en x=325, y≈20), "halfb" (medio campo, 650x520, portería abajo en x=325, y≈500) o "free" (rectángulo 800x600, ideal para rondos y espacios reducidos).',
       '- Las coordenadas x,y están en las unidades del propio "bg" (x entre 30 y ancho-30; y entre 30 y alto-30). En "full" las porterías están en x≈20 y x≈980, y≈325 (usa r=90).',
-      '- "els": "t" puede ser "p1" (jugador rojo), "p2" (azul), "p3" (amarillo), "gk" (portero), "ball", "cone", "pole" (pica), "goal" (portería 80x26), "mini" (miniportería 44x16) o "num" (número de paso, con "n":1,2,3…). "r" = rotación en grados (0, 45, 90…).',
+      '- "els": "t" puede ser "p1" (jugador rojo), "p2" (azul), "p3" (amarillo), "gk" (portero), "ball", "cone", "pole" (pica), "goal" (portería 80x26), "mini" (miniportería 44x16), "ladder" (escalera de agilidad 88x24), "hurdle" (valla de salto 44x14), "num" (número de paso, con "n":1,2,3…) o "text" (etiqueta de texto, con "txt":"Zona 1", máx. 40 caracteres, siempre "r":0). "r" = rotación en grados (0, 45, 90…); ladder y hurdle son horizontales con r=0 (usa r=90 para verticales).',
       '- "arrows": "k" = "pass" (pase, línea continua), "run" (desmarque/carrera sin balón, discontinua) o "drib" (conducción, ondulada). "p" = lista de 2 a 4 puntos [x,y]; el último es la punta de la flecha.',
       '- Cada elemento y cada flecha lleva un "id" único corto. Usa entre 6 y 20 elementos. Separa los jugadores al menos 45 unidades entre sí.',
       `- En "tags" usa preferentemente: ${getTags().join(', ')}.`, `- En "material" usa preferentemente: ${getMats().join(', ')}.`,
@@ -68,8 +68,8 @@ export function initIA({AGES, PH, getTags, getMats, esc, toast, onLoad}) {
     const b = o.board || {}, bg = VB[b.bg] ? b.bg : 'free', [w, h] = VB[bg], seen = new Set();
     const cl = (v, mx) => Math.round(Math.max(8, Math.min(mx - 8, +v)));
     const id = x => { const s = typeof x == 'string' && x && !seen.has(x) ? x : uid(); seen.add(s); return s; };
-    const els = (Array.isArray(b.els) ? b.els : []).filter(e => e && TP.includes(e.t) && isFinite(e.x) && isFinite(e.y)).map(e => {
-      const r = {id: id(e.id), t: e.t, x: cl(e.x, w), y: cl(e.y, h), r: +e.r || 0}; if (e.t == 'num') r.n = Math.max(1, Math.round(+e.n) || 1); return r; });
+    const els = (Array.isArray(b.els) ? b.els : []).filter(e => e && TP.includes(e.t) && isFinite(e.x) && isFinite(e.y) && (e.t != 'text' || String(e.txt || '').trim())).map(e => {
+      const r = {id: id(e.id), t: e.t, x: cl(e.x, w), y: cl(e.y, h), r: +e.r || 0}; if (e.t == 'num') r.n = Math.max(1, Math.round(+e.n) || 1); if (e.t == 'text') { r.txt = String(e.txt || '').trim().slice(0, 40); r.r = 0; } return r; });
     const arrows = (Array.isArray(b.arrows) ? b.arrows : []).filter(a => a && KD.includes(a.k) && Array.isArray(a.p) && a.p.length >= 2 && a.p.every(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])))
       .map(a => ({id: id(a.id), k: a.k, p: a.p.map(q => [cl(q[0], w), cl(q[1], h)])}));
     const lo = String(o.phase || '').toLowerCase(), arr = a => (Array.isArray(a) ? a : []).map(s => String(s).trim()).filter(Boolean);
